@@ -18,7 +18,7 @@ In `Xylolabs/Hy4-flash-GGUF` (`Hy4-flash-Q4_K_M-00001-of-00002.gguf`, 97.81 GB):
 
 | Preset | Dense Projections (335 tensors) | `output.weight` | Shard 1 Size | Active Traffic | Recommendation |
 |---|---|---|---:|---:|---|
-| **`q6q6`** *(default)* | **All 335** (`attn_{gate,output,q_b}`, `shexp`, dense/routed FFN) → **`Q6_K`** | `Q8_0` | **96.17 GB** *(−1.64 GB)* | **8.65 GB/tok** | **Recommended daily driver** — closest to original quality with solid speedup |
+| **`q6q6`** *(default)* | **All 335** (`attn_{gate,output,q_b}`, `shexp`, dense/routed FFN) → **`Q6_K`** | `Q8_0` | **96.18 GB** *(−1.64 GB)* | **8.65 GB/tok** | **Recommended daily driver** — closest to original quality with solid speedup |
 | **`q4q6`** *(optional)* | SWA `attn_{gate,output}` + `shexp` → `Q4_K`; Sparse `attn_{gate,output}` + `attn_q_b` + dense/routed FFN → `Q6_K` | `Q8_0` | **95.25 GB** *(−2.57 GB)* | **7.72 GB/tok** | **Max speed** — fastest reliable preset, higher KLD than `q6q6` |
 | `q4q4` *(experimental)* | All 335 dense projections → `Q4_K` | `Q8_0` | 94.80 GB *(−3.01 GB)* | 7.28 GB/tok | Benchmarking only (higher KLD) |
 | `q4q4-max` *(experimental)* | `q4q4` + `attn_q_a`, `attn_kv_a_mqa`, `engram_kv` → `Q4_K` (423 tensors) | `Q8_0` | 94.65 GB *(−3.16 GB)* | 7.12 GB/tok | Benchmarking only (highest KLD) |
@@ -36,6 +36,7 @@ Measured with `llama-perplexity` from `llama.cpp` `master` ([PR #32960](https://
 | Variant | Traffic | EN KLD | FR KLD | DE KLD | ES KLD | IT KLD | FI KLD | **Mean KLD** | **Mean Top-1** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`q6q6` (plain, default)** | **8.65 GB/tok** | **0.1835** | **0.1790** | **0.2488** | **0.2010** | 0.1556 | 0.2803 | **0.2081** | **87.97%** |
+| `q6q6` + `--imatrix` | 8.65 GB/tok | 0.2114 | 0.1954 | 0.2852 | 0.2150 | **0.1378** | **0.2544** | 0.2165 | 87.83% |
 | `q4q6` + `--imatrix` | 7.72 GB/tok | 0.3185 | 0.3022 | 0.3551 | 0.3142 | 0.2309 | 0.3899 | 0.3185 | 83.96% |
 | `q4q6` (plain) | 7.72 GB/tok | 0.3178 | 0.3398 | 0.3889 | 0.3029 | 0.2425 | 0.4142 | 0.3344 | 83.61% |
 | `q4q4` + `--imatrix` | 7.28 GB/tok | 0.4050 | 0.4764 | 0.5112 | 0.4120 | 0.3188 | 0.5007 | 0.4374 | 81.54% |
